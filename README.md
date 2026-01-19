@@ -289,7 +289,7 @@ Django-task/
 ## Documentation
 
 - [Setup Guide](docs/SETUP.md) - Detailed setup instructions
-- [API Documentation](docs/API_DOCUMENTATION.md) - Complete API reference
+- [API Documentation](docs/API_DOCUMENTATION.md) - Complete API reference (includes authentication)
 - [Schema Design](docs/SCHEMA_DESIGN.md) - Database schema and design decisions
 - [ORM Queries](docs/ORM_QUERIES.md) - Complex query documentation
 - [Database Migrations](docs/DATABASE_MIGRATIONS.md) - PostgreSQL migrations guide and database switching

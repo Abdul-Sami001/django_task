@@ -10,15 +10,212 @@ All API endpoints are prefixed with `/api/`:
 http://127.0.0.1:8000/api/
 ```
 
+For production (PythonAnywhere):
+```
+https://abdulsami001.pythonanywhere.com/api/
+```
+
+---
+
 ## Authentication
 
-Currently, the API uses `IsAuthenticatedOrReadOnly` permission:
+The API uses **JWT (JSON Web Token)** authentication for secure API access. The platform uses `IsAuthenticatedOrReadOnly` permission:
+
 - **Read operations** (GET): No authentication required
 - **Write operations** (POST, PUT, DELETE): Authentication required
 
-For write operations, you can authenticate using:
-- Session authentication (via Django admin login)
-- Token authentication (if configured)
+### Authentication Endpoints
+
+#### 1. Register User
+
+**Endpoint**: `POST /api/auth/register/`
+
+**Description**: Creates a new user account and returns JWT tokens.
+
+**Authentication**: Not required
+
+**Request Body**:
+```json
+{
+  "name": "john_doe",
+  "username": "john_doe",
+  "email": "john@example.com",
+  "password": "securepassword123",
+  "password2": "securepassword123"
+}
+```
+
+**Response** (201 Created):
+```json
+{
+  "user": {
+    "id": 1,
+    "name": "john_doe",
+    "username": "john_doe",
+    "email": "john@example.com",
+    "date_joined": "2024-01-15T10:00:00Z"
+  },
+  "access": "eyJ0eXAiOiJKV1QiLCJhbGc...",
+  "refresh": "eyJ0eXAiOiJKV1QiLCJhbGc...",
+  "message": "User registered successfully"
+}
+```
+
+**Error Response** (400 Bad Request):
+```json
+{
+  "password": ["Passwords don't match."],
+  "username": ["A user with that username already exists."]
+}
+```
+
+#### 2. Login
+
+**Endpoint**: `POST /api/auth/login/`
+
+**Description**: Authenticates a user and returns JWT tokens.
+
+**Authentication**: Not required
+
+**Request Body**:
+```json
+{
+  "username": "john_doe",
+  "password": "securepassword123"
+}
+```
+
+**Response** (200 OK):
+```json
+{
+  "user": {
+    "id": 1,
+    "name": "john_doe",
+    "username": "john_doe",
+    "email": "john@example.com",
+    "date_joined": "2024-01-15T10:00:00Z"
+  },
+  "access": "eyJ0eXAiOiJKV1QiLCJhbGc...",
+  "refresh": "eyJ0eXAiOiJKV1QiLCJhbGc..."
+}
+```
+
+**Error Response** (401 Unauthorized):
+```json
+{
+  "detail": "No active account found with the given credentials"
+}
+```
+
+#### 3. Refresh Token
+
+**Endpoint**: `POST /api/auth/refresh/`
+
+**Description**: Refreshes an expired access token using a refresh token.
+
+**Authentication**: Not required
+
+**Request Body**:
+```json
+{
+  "refresh": "eyJ0eXAiOiJKV1QiLCJhbGc..."
+}
+```
+
+**Response** (200 OK):
+```json
+{
+  "access": "eyJ0eXAiOiJKV1QiLCJhbGc..."
+}
+```
+
+#### 4. Get User Profile
+
+**Endpoint**: `GET /api/auth/profile/`
+
+**Description**: Returns the authenticated user's profile information.
+
+**Authentication**: Required
+
+**Headers**:
+```
+Authorization: Bearer <access_token>
+```
+
+**Response** (200 OK):
+```json
+{
+  "id": 1,
+  "name": "john_doe",
+  "username": "john_doe",
+  "email": "john@example.com",
+  "date_joined": "2024-01-15T10:00:00Z"
+}
+```
+
+#### 5. Update User Profile
+
+**Endpoint**: `PUT /api/auth/profile/` or `PATCH /api/auth/profile/`
+
+**Description**: Updates the authenticated user's profile information.
+
+**Authentication**: Required
+
+**Headers**:
+```
+Authorization: Bearer <access_token>
+```
+
+**Request Body**:
+```json
+{
+  "email": "newemail@example.com"
+}
+```
+
+**Response** (200 OK):
+```json
+{
+  "id": 1,
+  "name": "john_doe",
+  "username": "john_doe",
+  "email": "newemail@example.com",
+  "date_joined": "2024-01-15T10:00:00Z"
+}
+```
+
+### Using JWT Tokens
+
+#### Making Authenticated Requests
+
+Include the access token in the Authorization header:
+
+```bash
+curl -X POST http://127.0.0.1:8000/api/reviews/ \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer <your_access_token>" \
+  -d '{
+    "book": 1,
+    "rating": 5,
+    "review_text": "Great book!"
+  }'
+```
+
+#### Token Lifetime
+
+- **Access Token**: Valid for 1 hour
+- **Refresh Token**: Valid for 7 days
+
+When the access token expires, use the refresh token to get a new access token via `/api/auth/refresh/`.
+
+#### Security Features
+
+1. **Password Validation**: Django's built-in password validators ensure strong passwords
+2. **Token Rotation**: Refresh tokens are rotated on each use
+3. **Token Blacklisting**: Used refresh tokens are blacklisted
+4. **HTTPS**: In production, HTTPS is used to protect tokens in transit
+
+---
 
 ## Response Format
 
@@ -111,6 +308,11 @@ List endpoints support pagination with a page size of 20 items per page.
 
 **Authentication**: Required
 
+**Headers**:
+```
+Authorization: Bearer <access_token>
+```
+
 **Request Body**:
 ```json
 {
@@ -177,7 +379,7 @@ List endpoints support pagination with a page size of 20 items per page.
 
 **Endpoint**: `GET /api/books/top-rated/`
 
-**Description**: Returns the top 3 books with the highest average rating, including average rating and review count.
+**Description**: Returns the top 3 books with the highest average rating, including average rating and review count. This endpoint implements ORM query #1 from the requirements.
 
 **Authentication**: Not required
 
@@ -222,9 +424,14 @@ List endpoints support pagination with a page size of 20 items per page.
 
 **Endpoint**: `POST /api/reviews/`
 
-**Description**: Creates a new review for a book. Each user can only review a book once.
+**Description**: Creates a new review for a book. Each user can only review a book once (enforced at database, serializer, and view levels).
 
 **Authentication**: Required
+
+**Headers**:
+```
+Authorization: Bearer <access_token>
+```
 
 **Request Body**:
 ```json
@@ -275,7 +482,7 @@ List endpoints support pagination with a page size of 20 items per page.
 
 **Endpoint**: `GET /api/reviews/`
 
-**Description**: Returns a paginated list of reviews. Can be filtered by book_id.
+**Description**: Returns a paginated list of reviews. Can be filtered by book_id. When filtered by book_id, reviews are sorted by highest rating first, then by most recent. This implements ORM query #4 from the requirements.
 
 **Authentication**: Not required
 
@@ -356,6 +563,71 @@ List endpoints support pagination with a page size of 20 items per page.
 
 ---
 
+## Analytics API
+
+### 8. Get Users with More Than N Reviews
+
+**Endpoint**: `GET /api/analytics/active-users/`
+
+**Description**: Returns all users who have reviewed more than the specified number of books. This implements ORM query #2 from the requirements. Default minimum is 5 reviews.
+
+**Authentication**: Not required
+
+**Query Parameters**:
+- `min_reviews` (optional): Minimum number of reviews required (default: 5)
+
+**Example**: `GET /api/analytics/active-users/?min_reviews=5`
+
+**Response**: `200 OK`
+```json
+[
+  {
+    "id": 1,
+    "name": "john_doe",
+    "username": "john_doe",
+    "email": "john@example.com",
+    "review_count": 15
+  },
+  {
+    "id": 2,
+    "name": "jane_smith",
+    "username": "jane_smith",
+    "email": "jane@example.com",
+    "review_count": 8
+  }
+]
+```
+
+---
+
+### 9. Get Most Active Reviewer
+
+**Endpoint**: `GET /api/analytics/most-active-reviewer/`
+
+**Description**: Returns the user with the maximum number of reviews. This implements ORM query #3 from the requirements.
+
+**Authentication**: Not required
+
+**Response**: `200 OK`
+```json
+{
+  "id": 1,
+  "name": "john_doe",
+  "username": "john_doe",
+  "email": "john@example.com",
+  "review_count": 15
+}
+```
+
+**Error Response**: `404 Not Found`
+```json
+{
+  "error": "No active reviewers found"
+}
+```
+
+---
+
 ## Error Codes
 
 | Status Code | Description |
@@ -400,6 +672,19 @@ List endpoints support pagination with a page size of 20 items per page.
 }
 ```
 
+### User
+```json
+{
+  "id": "integer (read-only)",
+  "name": "string (username)",
+  "username": "string (unique)",
+  "email": "string",
+  "date_joined": "datetime (read-only)"
+}
+```
+
+---
+
 ## Interactive Documentation
 
 The API includes interactive Swagger documentation:
@@ -408,12 +693,42 @@ The API includes interactive Swagger documentation:
 - **ReDoc**: `http://127.0.0.1:8000/api/redoc/`
 - **OpenAPI Schema**: `http://127.0.0.1:8000/api/schema/`
 
+For production:
+- **Swagger UI**: `https://abdulsami001.pythonanywhere.com/api/docs/`
+- **ReDoc**: `https://abdulsami001.pythonanywhere.com/api/redoc/`
+
+---
+
 ## Example cURL Requests
+
+### Register User
+```bash
+curl -X POST http://127.0.0.1:8000/api/auth/register/ \
+  -H "Content-Type: application/json" \
+  -d '{
+    "name": "john_doe",
+    "username": "john_doe",
+    "email": "john@example.com",
+    "password": "securepassword123",
+    "password2": "securepassword123"
+  }'
+```
+
+### Login
+```bash
+curl -X POST http://127.0.0.1:8000/api/auth/login/ \
+  -H "Content-Type: application/json" \
+  -d '{
+    "username": "john_doe",
+    "password": "securepassword123"
+  }'
+```
 
 ### Create a Book
 ```bash
 curl -X POST http://127.0.0.1:8000/api/books/ \
   -H "Content-Type: application/json" \
+  -H "Authorization: Bearer <access_token>" \
   -d '{
     "title": "1984",
     "author": "George Orwell",
@@ -426,7 +741,7 @@ curl -X POST http://127.0.0.1:8000/api/books/ \
 ```bash
 curl -X POST http://127.0.0.1:8000/api/reviews/ \
   -H "Content-Type: application/json" \
-  -H "Authorization: Bearer <token>" \
+  -H "Authorization: Bearer <access_token>" \
   -d '{
     "book": 1,
     "rating": 5,
@@ -444,6 +759,18 @@ curl http://127.0.0.1:8000/api/books/top-rated/
 curl http://127.0.0.1:8000/api/reviews/?book_id=1
 ```
 
+### Get Active Users
+```bash
+curl http://127.0.0.1:8000/api/analytics/active-users/?min_reviews=5
+```
+
+### Get Most Active Reviewer
+```bash
+curl http://127.0.0.1:8000/api/analytics/most-active-reviewer/
+```
+
+---
+
 ## Rate Limiting
 
 Currently, there is no rate limiting implemented. For production, consider implementing rate limiting to prevent abuse.
@@ -451,7 +778,64 @@ Currently, there is no rate limiting implemented. For production, consider imple
 ## CORS
 
 CORS is configured to allow requests from:
-- `http://localhost:3000`
-- `http://localhost:8000`
+- Development: `http://localhost:3000`, `http://localhost:8000`
+- Production: `https://abdulsami001.pythonanywhere.com`
 
-For production, update `CORS_ALLOWED_ORIGINS` in `settings.py` with your frontend domain.
+For production, CORS settings are automatically configured in `settings.py` based on the deployment environment.
+
+---
+
+## API Endpoints Summary
+
+### Authentication
+- `POST /api/auth/register/` - Register a new user
+- `POST /api/auth/login/` - Login and get JWT tokens
+- `POST /api/auth/refresh/` - Refresh access token
+- `GET /api/auth/profile/` - Get user profile
+- `PUT /api/auth/profile/` - Update user profile
+- `PATCH /api/auth/profile/` - Partially update user profile
+
+### Books
+- `GET /api/books/` - List all books (paginated)
+- `POST /api/books/` - Create a new book (authenticated)
+- `GET /api/books/{id}/` - Retrieve a specific book
+- `GET /api/books/top-rated/` - Get top 3 highest-rated books
+
+### Reviews
+- `GET /api/reviews/` - List all reviews (paginated, filterable by book_id)
+- `POST /api/reviews/` - Create a new review (authenticated)
+- `GET /api/reviews/{id}/` - Retrieve a specific review
+
+### Analytics
+- `GET /api/analytics/active-users/` - Get users with more than N reviews
+- `GET /api/analytics/most-active-reviewer/` - Get most active reviewer
+
+---
+
+## Requirements Implementation
+
+This API implements all requirements from the task:
+
+### Database Design ✅
+- User, Book, and Review entities with all required fields
+- Constraints: One review per user per book (enforced at multiple levels)
+
+### ORM Queries ✅
+1. **Top 3 books with highest average rating**: `GET /api/books/top-rated/`
+2. **Users who reviewed more than 5 books**: `GET /api/analytics/active-users/?min_reviews=5`
+3. **Most active reviewer**: `GET /api/analytics/most-active-reviewer/`
+4. **Reviews for a book sorted by highest rating**: `GET /api/reviews/?book_id={id}`
+
+### REST APIs ✅
+1. **Books**: Create (`POST /api/books/`), List (`GET /api/books/`), Retrieve (`GET /api/books/{id}/`)
+2. **Reviews**:
+   - Add review (`POST /api/reviews/`) - Only once per user per book
+   - List reviews for a book (`GET /api/reviews/?book_id={id}`) - Paginated, highest rating first
+   - Top 3 highest-rated books (`GET /api/books/top-rated/`)
+
+### Additional Features ✅
+- JWT Authentication with registration, login, token refresh
+- User profile management
+- Swagger/OpenAPI documentation
+- Pagination for list endpoints
+- Comprehensive error handling
