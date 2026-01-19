@@ -2,6 +2,14 @@
 
 A Django REST API for managing books and reviews. This platform allows users to add books and write reviews, with complex ORM queries for analytics and reporting.
 
+## 🌐 Live Demo
+
+The API is now live and accessible at:
+- **Swagger UI**: [https://abdulsami001.pythonanywhere.com/api/docs/](https://abdulsami001.pythonanywhere.com/api/docs/)
+- **ReDoc**: [https://abdulsami001.pythonanywhere.com/api/redoc/](https://abdulsami001.pythonanywhere.com/api/redoc/)
+- **API Root**: [https://abdulsami001.pythonanywhere.com/api/](https://abdulsami001.pythonanywhere.com/api/)
+- **Admin Panel**: [https://abdulsami001.pythonanywhere.com/admin/](https://abdulsami001.pythonanywhere.com/admin/)
+
 ## Features
 
 - **Book Management**: Create, list, and retrieve books
@@ -76,10 +84,12 @@ A Django REST API for managing books and reviews. This platform allows users to 
    python manage.py runserver
    ```
 
-8. **Access the API**:
+8. **Access the API** (Local Development):
    - API: `http://127.0.0.1:8000/api/`
    - Swagger UI: `http://127.0.0.1:8000/api/docs/`
    - Admin: `http://127.0.0.1:8000/admin/`
+
+**Or use the live production API**: [https://abdulsami001.pythonanywhere.com/api/docs/](https://abdulsami001.pythonanywhere.com/api/docs/)
 
 For detailed setup instructions, see [docs/SETUP.md](docs/SETUP.md).
 
@@ -264,40 +274,66 @@ For detailed query documentation, see [docs/ORM_QUERIES.md](docs/ORM_QUERIES.md)
 
 ```
 Django-task/
-├── books/                    # Main application
-│   ├── migrations/           # Database migrations
-│   ├── models.py            # Book and Review models
-│   ├── views.py             # API views
-│   ├── serializers.py       # API serializers
-│   ├── queries.py           # Complex ORM queries
-│   ├── urls.py              # URL routing
-│   └── admin.py             # Admin configuration
-├── django_task/              # Project settings
-│   ├── settings.py          # Django settings
+├── books/                    # Main Django application
+│   ├── migrations/           # Database migration files
+│   │   └── 0001_initial.py  # Initial schema migration (PostgreSQL-ready)
+│   ├── models.py            # Book and Review model definitions
+│   ├── views.py             # API ViewSets (Books, Reviews, Analytics)
+│   ├── serializers.py       # DRF serializers for API serialization
+│   ├── queries.py           # Complex ORM query functions
+│   ├── urls.py              # URL routing for books app
+│   ├── auth_views.py        # Authentication views (register, login, profile)
+│   ├── admin.py             # Django admin configuration
+│   ├── tests.py             # Comprehensive test suite (53 tests)
+│   └── apps.py              # App configuration
+├── django_task/              # Django project configuration
+│   ├── settings.py          # Django settings (supports SQLite & PostgreSQL)
 │   ├── urls.py              # Main URL configuration
-│   └── wsgi.py              # WSGI configuration
-├── docs/                     # Documentation
-│   ├── API_DOCUMENTATION.md  # API endpoint docs
-│   ├── SCHEMA_DESIGN.md     # Database schema
-│   ├── ORM_QUERIES.md       # Query documentation
-│   └── SETUP.md             # Setup guide
+│   ├── wsgi.py              # WSGI configuration for deployment
+│   └── asgi.py              # ASGI configuration
+├── docs/                     # Documentation directory
+│   ├── API_DOCUMENTATION.md  # Complete API reference with examples
+│   ├── SCHEMA_DESIGN.md     # Database schema design and ERD
+│   ├── Database-Diagram.png  # Visual database ERD diagram (dbdiagram.io)
+│   ├── ORM_QUERIES.md       # Complex ORM query documentation
+│   ├── DATABASE_MIGRATIONS.md # PostgreSQL migrations guide
+│   ├── ONE_REVIEW_CONSTRAINT.md # One-review-per-user-per-book implementation
+│   ├── SETUP.md             # Detailed setup and installation guide
+│   └── DJANO_Hiring Task.pdf # Original task requirements
 ├── manage.py                 # Django management script
-├── requirements.txt          # Python dependencies
-└── README.md                # This file
+├── requirements.txt          # Python package dependencies
+├── .gitignore               # Git ignore rules
+└── README.md                # This file (project overview)
 ```
 
 ## Documentation
 
-- [Setup Guide](docs/SETUP.md) - Detailed setup instructions
-- [API Documentation](docs/API_DOCUMENTATION.md) - Complete API reference (includes authentication)
-- [Schema Design](docs/SCHEMA_DESIGN.md) - Database schema and design decisions
-- [ORM Queries](docs/ORM_QUERIES.md) - Complex query documentation
-- [Database Migrations](docs/DATABASE_MIGRATIONS.md) - PostgreSQL migrations guide and database switching
-- [PythonAnywhere Deployment](docs/PYTHONANYWHERE_DEPLOYMENT.md) - Quick deployment guide for PythonAnywhere
+### Core Documentation Files
+
+- **[API Documentation](docs/API_DOCUMENTATION.md)** - Complete API reference with all endpoints, authentication, request/response examples, and cURL commands. **Read this for API usage.**
+
+- **[Schema Design](docs/SCHEMA_DESIGN.md)** - Database schema design, entity relationships, field descriptions, and constraints. Includes text-based ERD and reference to visual diagram.
+
+- **[Database Diagram](docs/Database-Diagram.png)** - Visual Entity Relationship Diagram (ERD) generated using dbdiagram.io showing all tables, relationships, and constraints. **View this for a visual representation of the database structure.**
+
+- **[ORM Queries](docs/ORM_QUERIES.md)** - Detailed documentation of all four complex ORM queries with explanations, examples, and performance considerations. **Read this to understand the query implementations.**
+
+- **[Database Migrations](docs/DATABASE_MIGRATIONS.md)** - Guide for PostgreSQL migrations, database switching (SQLite ↔ PostgreSQL), and migration compatibility. **Read this for database setup and migration information.**
+
+- **[One Review Constraint](docs/ONE_REVIEW_CONSTRAINT.md)** - Detailed explanation of how the "one review per user per book" constraint is enforced at database, serializer, and view levels. **Read this to understand the constraint implementation.**
+
+- **[Setup Guide](docs/SETUP.md)** - Step-by-step installation and setup instructions for local development. **Read this when setting up the project locally.**
 
 ## Swagger Documentation
 
 Interactive API documentation is available at:
+
+### Production (Live)
+- **Swagger UI**: [https://abdulsami001.pythonanywhere.com/api/docs/](https://abdulsami001.pythonanywhere.com/api/docs/)
+- **ReDoc**: [https://abdulsami001.pythonanywhere.com/api/redoc/](https://abdulsami001.pythonanywhere.com/api/redoc/)
+- **OpenAPI Schema**: [https://abdulsami001.pythonanywhere.com/api/schema/](https://abdulsami001.pythonanywhere.com/api/schema/)
+
+### Local Development
 - **Swagger UI**: `http://127.0.0.1:8000/api/docs/`
 - **ReDoc**: `http://127.0.0.1:8000/api/redoc/`
 - **OpenAPI Schema**: `http://127.0.0.1:8000/api/schema/`
@@ -350,24 +386,31 @@ DB_PORT=5432
 
 **Important**: Never commit the `.env` file to version control.
 
-## Quick Deployment (PythonAnywhere)
+## Testing
 
-For a quick demo deployment without PostgreSQL setup:
+The project includes a comprehensive test suite with **53 tests** covering:
+- Model tests (constraints, validations, relationships)
+- API endpoint tests (all CRUD operations)
+- Authentication tests (registration, login, JWT tokens)
+- ORM query tests (all complex queries)
+- Serializer tests
+- Integration tests (complete workflows)
+- Permission and constraint tests
 
-1. **Sign up** at [PythonAnywhere](https://www.pythonanywhere.com) (free tier)
-2. **Clone your repository** in a Bash console
-3. **Install dependencies**: `pip3.10 install --user -r requirements.txt`
-4. **Create web app** (Manual configuration, Python 3.10)
-5. **Configure WSGI file** (see [PythonAnywhere Deployment Guide](docs/PYTHONANYWHERE_DEPLOYMENT.md))
-6. **Run migrations**: `python3.10 manage.py migrate`
-7. **Create superuser**: `python3.10 manage.py createsuperuser`
-8. **Reload web app**
+Run tests:
+```bash
+python manage.py test
+```
 
-Your API will be live at:
-- **Swagger Docs**: `https://abdulsami001.pythonanywhere.com/api/docs/`
-- **Admin Panel**: `https://abdulsami001.pythonanywhere.com/admin/`
+Run specific test class:
+```bash
+python manage.py test books.tests.BooksAPITest
+```
 
-See [PythonAnywhere Deployment Guide](docs/PYTHONANYWHERE_DEPLOYMENT.md) for detailed instructions.
+Run with verbose output:
+```bash
+python manage.py test --verbosity=2
+```
 
 ## License
 

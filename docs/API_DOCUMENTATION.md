@@ -6,14 +6,17 @@ Complete API documentation for the Book Review Platform REST API.
 
 All API endpoints are prefixed with `/api/`:
 
+### Production (Live)
+```
+https://abdulsami001.pythonanywhere.com/api/
+```
+
+### Local Development
 ```
 http://127.0.0.1:8000/api/
 ```
 
-For production (PythonAnywhere):
-```
-https://abdulsami001.pythonanywhere.com/api/
-```
+**Note**: The production API is live and ready to use. All examples below work with both production and local URLs.
 
 ---
 
@@ -689,21 +692,27 @@ Authorization: Bearer <access_token>
 
 The API includes interactive Swagger documentation:
 
+### Production (Live)
+- **Swagger UI**: [https://abdulsami001.pythonanywhere.com/api/docs/](https://abdulsami001.pythonanywhere.com/api/docs/)
+- **ReDoc**: [https://abdulsami001.pythonanywhere.com/api/redoc/](https://abdulsami001.pythonanywhere.com/api/redoc/)
+- **OpenAPI Schema**: [https://abdulsami001.pythonanywhere.com/api/schema/](https://abdulsami001.pythonanywhere.com/api/schema/)
+
+### Local Development
 - **Swagger UI**: `http://127.0.0.1:8000/api/docs/`
 - **ReDoc**: `http://127.0.0.1:8000/api/redoc/`
 - **OpenAPI Schema**: `http://127.0.0.1:8000/api/schema/`
 
-For production:
-- **Swagger UI**: `https://abdulsami001.pythonanywhere.com/api/docs/`
-- **ReDoc**: `https://abdulsami001.pythonanywhere.com/api/redoc/`
+**Try it now**: Visit the [live Swagger UI](https://abdulsami001.pythonanywhere.com/api/docs/) to explore and test all API endpoints interactively!
 
 ---
 
 ## Example cURL Requests
 
+**Base URL**: Replace `http://127.0.0.1:8000` with `https://abdulsami001.pythonanywhere.com` for production API.
+
 ### Register User
 ```bash
-curl -X POST http://127.0.0.1:8000/api/auth/register/ \
+curl -X POST https://abdulsami001.pythonanywhere.com/api/auth/register/ \
   -H "Content-Type: application/json" \
   -d '{
     "name": "john_doe",
@@ -716,7 +725,7 @@ curl -X POST http://127.0.0.1:8000/api/auth/register/ \
 
 ### Login
 ```bash
-curl -X POST http://127.0.0.1:8000/api/auth/login/ \
+curl -X POST https://abdulsami001.pythonanywhere.com/api/auth/login/ \
   -H "Content-Type: application/json" \
   -d '{
     "username": "john_doe",
@@ -726,7 +735,7 @@ curl -X POST http://127.0.0.1:8000/api/auth/login/ \
 
 ### Create a Book
 ```bash
-curl -X POST http://127.0.0.1:8000/api/books/ \
+curl -X POST https://abdulsami001.pythonanywhere.com/api/books/ \
   -H "Content-Type: application/json" \
   -H "Authorization: Bearer <access_token>" \
   -d '{
@@ -739,7 +748,7 @@ curl -X POST http://127.0.0.1:8000/api/books/ \
 
 ### Create a Review
 ```bash
-curl -X POST http://127.0.0.1:8000/api/reviews/ \
+curl -X POST https://abdulsami001.pythonanywhere.com/api/reviews/ \
   -H "Content-Type: application/json" \
   -H "Authorization: Bearer <access_token>" \
   -d '{
@@ -751,22 +760,22 @@ curl -X POST http://127.0.0.1:8000/api/reviews/ \
 
 ### Get Top-Rated Books
 ```bash
-curl http://127.0.0.1:8000/api/books/top-rated/
+curl https://abdulsami001.pythonanywhere.com/api/books/top-rated/
 ```
 
 ### List Reviews for a Book
 ```bash
-curl http://127.0.0.1:8000/api/reviews/?book_id=1
+curl https://abdulsami001.pythonanywhere.com/api/reviews/?book_id=1
 ```
 
 ### Get Active Users
 ```bash
-curl http://127.0.0.1:8000/api/analytics/active-users/?min_reviews=5
+curl https://abdulsami001.pythonanywhere.com/api/analytics/active-users/?min_reviews=5
 ```
 
 ### Get Most Active Reviewer
 ```bash
-curl http://127.0.0.1:8000/api/analytics/most-active-reviewer/
+curl https://abdulsami001.pythonanywhere.com/api/analytics/most-active-reviewer/
 ```
 
 ---

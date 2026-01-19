@@ -2,6 +2,8 @@
 
 This guide will walk you through setting up the Book Review Platform on your local machine.
 
+**Note**: The API is also available live at [https://abdulsami001.pythonanywhere.com/api/docs/](https://abdulsami001.pythonanywhere.com/api/docs/) for testing without local setup.
+
 ## Prerequisites
 
 Before you begin, ensure you have the following installed:

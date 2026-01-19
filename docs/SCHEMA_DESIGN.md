@@ -6,6 +6,8 @@ This document describes the database schema design for the Book Review Platform.
 
 ## Entity Relationship Diagram
 
+### Text-Based ERD
+
 ```
 ┌─────────────┐         ┌─────────────┐
 │    User     │         │    Book     │
@@ -38,6 +40,15 @@ This document describes the database schema design for the Book Review Platform.
             │ - updated_at│
             └─────────────┘
 ```
+
+### Visual Database Diagram
+
+A visual Entity Relationship Diagram (ERD) is available as a PNG file:
+- **File**: [docs/Database-Diagram.png](Database-Diagram.png)
+- **Generated using**: [dbdiagram.io](https://dbdiagram.io)
+- **Shows**: All tables, relationships, foreign keys, constraints, and indexes
+
+This diagram provides a clear visual representation of the database structure and is useful for understanding the relationships between entities at a glance.
 
 ## Tables
 
@@ -180,10 +191,4 @@ All schema changes are managed through Django migrations:
 - Run migrations: `python manage.py migrate`
 - Create new migrations: `python manage.py makemigrations`
 
-## Future Considerations
 
-1. **Full-text Search**: Consider adding PostgreSQL full-text search for book titles and review text
-2. **Soft Deletes**: May want to add `deleted_at` field for soft deletion
-3. **Review Helpfulness**: Could add a "helpful" vote system for reviews
-4. **Book Categories/Genres**: May want to add a Category or Genre model
-5. **User Profiles**: Could extend with a UserProfile model for additional user information
